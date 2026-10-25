@@ -1,0 +1,1 @@
+This repository will showcase the work of José David and Alexandre designing a 802.11a Receiver, using GNU Radio to program a SDR Hardware: Adalm Pluto.
