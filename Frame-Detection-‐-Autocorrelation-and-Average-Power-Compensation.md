@@ -40,4 +40,9 @@ Which is the resulf of this divide block below.
 
 
 ## Autocorrelation Example
+Method:
+For this test it was used the wifi recording file named Sample3_20MHz_Channel100.bin, available in the Wifi_Project_Baseband_recordings folder. Using the gnuradio-companion, the file Data_Top_Block_Recording3.bin was obtained connecting a Head and a File Sink Blocks. The Head block is used to limit the number of samples in the file, in order to have a smaller file whereas the File Sink writes the samples in the file. After that, a MatLab script was made to plot the data and find the first time the treshold value was surpassed. 
 
+As we can see in the image below, when a package is detected the correlation function will pass the treshold set, in this example, to 0.8.
+
+<img width="771" height="604" alt="TopBlockAutocorrelationPlot1" src="https://github.com/user-attachments/assets/30cf9644-cb9e-4398-9580-6369f8477383" />
