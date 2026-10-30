@@ -4,6 +4,9 @@ This state has a lot of different purposes. First off all, it is used for signal
 
 
 
+***
+
 
 # References
 https://www.ieee802.org/11/Documents/DocumentArchives/1999_docs/91248A-TGa-Preamble-Considerations.doc
+https://www.ieee802.org/11/Documents/DocumentArchives/1999_docs/91057A-Liaison-to-MMAC&BRAN-May99.doc
