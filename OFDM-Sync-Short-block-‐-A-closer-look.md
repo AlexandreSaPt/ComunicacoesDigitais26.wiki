@@ -2,10 +2,15 @@ our project, the OFDM Sync Short block serves as a conditional data gate governe
 
 While effective, this fixed-window method inherently restricts decodable frame lengths to a static symbol count and creates a temporal blind spot for rapidly successive frames. To overcome these structural bottlenecks, the gating mechanism can be optimized. Aligning the downstream pipeline's sample capacity with the maximum theoretical OFDM symbols per frame eliminates the size constraint. Concurrently, maintaining continuous autocorrelation tracking during active frame transfers allows the system to identify overlapping plateaus, ensuring that back-to-back transmissions are accurately captured without data loss.
 
-#Threshold
+# Threshold
 
 The only controllable variable in this block is the threshold. Setting a correct value is vital: a threshold that is too low allows noise to pass downstream as a valid signal. On the other hand, a threshold closer to 1.0 will reject packets that, due to noise and channel losses, do not achieve such high autocorrelation values. To better understand its impact on the signal, a Python script (available in the AuxiliaryFiles folder) was developed using Data_Top_Block_Recording3.bin as the data source, relying on GNU Radio Companion and the OFDM Sync Short block to tag the packets. The results are presented in the image below.
 
 <img width="640" height="480" alt="resultado_sweep" src="https://github.com/user-attachments/assets/3c03be32-b8be-48e6-b673-434adb31e662" />
 
 As observed, up to 0.45 the decline is very steep, indicating that noise is being misidentified as signal. From 0.6 to 0.9, the number of packets continues to decrease, but at a much slower rate, meaning that valid signal is being discarded. A good threshold estimate for this dataset lies in the interval between 0.45 and 0.6, commonly referred to as the knee of the curve.
+
+# How it was done
+"To properly conduct this experiment, it is recommended to disable all blocks following the OFDM Sync Short block. While not strictly necessary, these blocks will not be used and will only slow down code execution. A Null Sink block must be added after the block under study to prevent errors. Afterward, the Python code must be generated (RUN -> GENERATE). This file must then be passed to the Threshold_Sweep.py script for the simulation.
+
+Next, a data file needs to be placed in the Testing Data\Adalm-Pluto_Recording\To test folder. Multiple files can be processed at once, yielding individualized results for each. Note: all under test files must be in .bin format. The Threshold_Sweep script will process the data, varying the threshold value to count the number of tags inserted by the block under study. Finally, it will output a .csv and a .png file with the results, as demonstrated previously."
