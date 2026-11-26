@@ -1,4 +1,4 @@
-# A Title
+# Block functions
 
 
 ## Deinterleave
@@ -26,6 +26,38 @@ void deinterleave() {
 
 int ofdm_decode_signal_impl::inter[48]={0,3,6,9,12,15,18,21,24,27,30,33,36,39,42,45,1,4,7,10,13,16,19,22,25,28,31,34,37,40,43,46,2,5,8,11,14,17,20,23,26,29,32,35,38,41,44,47};
 ```
+## Decoding
+
+The decoding stage processes the deinterleaved `SIGNAL` bits (transmitted using BPSK at a 1/2 code rate across 48 subcarriers) using the Viterbi algorithm to decode convolutional codes and determine the most likely original bit sequence. At each step, the algorithm compares the received bits against the expected outputs and accumulates path metrics. When two paths merge into the same state at the same step, only the most probable path (the survivor path) is kept and the other is discarded to keep computational complexity bounded. After processing the sequence within the configured truncation length, traceback along the best survivor path recovers the estimated original bits. To support this, the decoder relies on the standard generator polynomials (acting as bit masks over the shift register), `0133` and `0171` in octal, corresponding to `1011011` and `1111001` in binary, respectively. At the transmitter, these same masks generate redundant coded bits from the original bit stream to improve resilience against channel interference and reduce packet retransmissions.
+
+The output of this stage is the decoded bit sequence, which contains the 24 recovered bits of the `SIGNAL` field organized into fixed positions:
+
+* **Bits `0–3`:** Rate (`r`) bits indicating the modulation and code rate for the subsequent frame data.
+* **Bit `4`:** Reserved bit.
+* **Bits `5–16`:** Payload length in bytes.
+* **Bit `17`:** Parity bit used to verify the integrity of the preceding 17 bits.
+* **Bits `18–23`:** Six tail bits set to zero to terminate the convolutional encoder state.
+
+### Implementation
+
+In the block code, `decode()` configures a `Convolutional_Code` instance using the two generator polynomials (`0133` and `0171`), a constraint length of `7` (matching the 7-bit mask width) and a truncation length of `30`. A larger truncation length gives the Viterbi decoder more steps to merge candidate paths onto a single survivor path before traceback, improving decoding accuracy at the cost of higher memory and latency. It copies the 48 deinterleaved bits into `rx_signal`, resets the decoder state, and runs `decode_tail(rx_signal, decoded_bits)` to produce `decoded_bits`:
+
+```cpp
+void decode() {
+	Convolutional_Code code;
+	ivec generator(2);
+	generator(0)=0133;
+	generator(1)=0171;
+	code.set_generator_polynomials(generator, 7);
+	code.set_truncation_length(30);
+
+	vec rx_signal(bits, 48);
+	code.reset();
+	code.decode_tail(rx_signal, decoded_bits);
+}
+```
+
+
 ## Printing the Signal
 
 The `SIGNAL` header carries the control parameters needed to interpret the rest of the frame, namely the encoding rate and the payload length. Within the decoded header bits, the first four bits encode the rate value defined by the norm (for instance, encoding BPSK at code rate 1/2), the next twelve bits encode the payload length in bytes, and one bit between them is reserved. Before trusting these parameters, the header undergoes a parity check by comparing the parity computed over the first seventeen bits against the parity bit that follows them; if they do not match, the header is considered corrupted and the frame is rejected.
