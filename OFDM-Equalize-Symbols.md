@@ -90,3 +90,31 @@ for (int n = 0; n < 64; n++) {
 ```
 
 Here, the phase offset is estimated and corrected for all 48 data subcarriers, while skipping the four pilot subcarriers (`11`, `25`, `39`, and `53`), the central DC null subcarrier (`32`), and the guard-band null subcarriers (`0` to `5` and `59` to `63`). Simultaneously, multiplying by `1 / avg_mag` normalizes the signal's amplitude based on the average pilot magnitude.
+
+# Magnitude Correction
+
+The OFDM equalizer block performs more than phase offset correction; it also applies a basic magnitude correction. Using the four pilot subcarriers, the block computes an average magnitude, assumes a roughly uniform amplitude across all subcarriers, and normalizes each data subcarrier by multiplying it by the inverse of this average. This keeps the output amplitude consistent across packets rather than swinging between large and small magnitudes.
+
+$$m_{\text{avg}} = \frac{|Y[11]| + |Y[25]| + |Y[39]| + |Y[53]|}{4}$$
+
+## Limiting Modulations
+
+Because this magnitude correction is only a rough approximation, it has little impact on BPSK and QPSK, which encode information in phase rather than amplitude. In higher-order QAM schemes (such as 16-QAM and 64-QAM), however, magnitude is essential because constellation points can share the same phase and differ only in amplitude. This limits this implementation to BPSK and QPSK modulations.
+
+<img width="256" height="258" alt="Gemini_Generated_Image_wtmkvwwtmkvwwtmk" src="https://github.com/user-attachments/assets/e2aa6657-187d-4155-ad70-95e38b3b5773" />
+
+## How It Is Done in Code
+
+The average pilot magnitude is calculated as follows:
+
+```cpp
+double avg_mag = (abs(in[11]) + abs(in[25]) + abs(in[39]) + abs(in[53])) / 4;
+```
+
+Each data subcarrier is then normalized together with the phase correction:
+
+```cpp
+out[o] = in[n] * exp(gr_complex(0, -n * beta - alpha)) * gr_complex(1 / avg_mag, 0);
+```
+
+Here, in[n] is the received symbol at subcarrier index n, exp(gr_complex(0, -n * beta - alpha)) applies the phase compensation described earlier, and gr_complex(1 / avg_mag, 0) wraps the inverse average magnitude into a complex value with zero imaginary part so the multiplication type-checks cleanly in C++.
