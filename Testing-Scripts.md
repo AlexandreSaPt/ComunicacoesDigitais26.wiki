@@ -1,35 +1,41 @@
-All the following files were design to be used with python2 and run at the script folder. Although they might work with python3, it was not tested so may not be expected to. All files were developed to run in a Ubuntu distribution. To have the exact WSL built as the one used, check Setup folder.
+All the following files were designed to be used with Python 2 and run from the script folder. Although they might work with Python 3, compatibility was not tested and should not be assumed. All scripts were developed to run on an Ubuntu distribution. To reproduce the exact WSL build environment used, check the `Setup` folder.
 
+# Wi-Fi Recordings (`File_creator.py`)
 
-# WIFI Recordings (File_creator.py)
-
-In order to record the wifi bit stream a python script was developed. Using the Adalm-Pluto, this script will generate 3 files 512 Mb long per run. Having multiple files will help to avoid errors specifics to the conditions, increasing the overall quality of the tests. The files will be .bin, which will allow the user to use them in the input file at the blocks diagram of the "An IEEE 802.11a/g/p OFDM receiver for GNU radio" paper. 
-
-## How to use it
-
-This file is not quite plug and play as the other ones, as it needs the IP from the Adalm-Pluto. After that, the file should run, being advisible to change the BASE_FILENAME, in order to have a proper organization. 
-
-# Threshold Sweep (threshold_sweep.py)
-
-While elaborating the [OFDM Sync Short](https://github.com/AlexandreSaPt/ComunicacoesDigitais26/wiki/%232-OFDM-Sync-Short-block) block, it was noted that the optimal value for the threshold is not clear, as it dependes on the enviroment. So, in order to try to get the best threshold for different enviroments, a script was develop. Using the files obtain in the prior chapter, the script will count the number of tags applied by the OFDM Sync Short for each threshold. After it, the result will be plot in a png file and the data will be save in a .csv file.
+To record the Wi-Fi signal stream, a Python script was developed using the ADALM-Pluto. Each run generates three 512 MB files. Recording multiple files helps reduce sensitivity to transient conditions and improves the overall quality of the tests. The output uses `.bin` files so they can be fed directly into the File Source block of the receiver flowgraph described in *"An IEEE 802.11a/g/p OFDM receiver for GNU Radio"*.
 
 ## How to use it
 
-To use this file, the .bin should be placed in the Adalm-Pluto_Recording/"To test". The step for can be control with `thresholds = np.linspace(0.2, 0.9, 80)`. The interval for threshold is [0.2, 0.9] and it will be divided by 80 points. 
-This script will analyse each .bin individually and present the results separately, so multiple files can be placed at once.
+This script is not quite plug-and-play like the others, as you must configure the ADALM-Pluto IP address first. Once set, you can run the script—it is also advisable to update `BASE_FILENAME` so your captures stay well organized.
 
-# Threshold Sweep - Packets (threshold_sweep_pack.py)
+# Threshold Sweep (`threshold_sweep.py`)
 
-After reviewing all the blocks, it was developed a script that, instead of using the tags of the OFDM Sync Short, uses the number of frames that are output by the [OFDM Decode MAC](https://github.com/AlexandreSaPt/ComunicacoesDigitais26/wiki/%236-OFDM-Decode-MAC)
-This script will analyse each .bin individually and present the results separately, so multiple files can be placed at once as well.
-
+While developing the [OFDM Sync Short](https://github.com/AlexandreSaPt/ComunicacoesDigitais26/wiki/%232-OFDM-Sync-Short-block) block, we noticed that the optimal threshold depends on the environment and is not immediately obvious. To find a suitable threshold across different environments, this script processes the `.bin` files from the previous step and counts how many tags [OFDM Sync Short](https://github.com/AlexandreSaPt/ComunicacoesDigitais26/wiki/%232-OFDM-Sync-Short-block) emits for each threshold value. It then plots the results to a `.png` image and saves the raw data to a `.csv` file.
 
 ## How to use it
 
-To use this file, the .bin should be placed in the Adalm-Pluto_Recording/"To test". The step for can be control with 
-`TH_MIN = 0.2
+Place the `.bin` files inside `Adalm-Pluto_Recording/"To test"`. You can adjust the sweep resolution via `thresholds = np.linspace(0.2, 0.9, 80)`, which spans `[0.2, 0.9]` across 80 points. The script analyzes each `.bin` file individually and reports its results separately, so you can place multiple files in the folder at once.
+
+# Threshold Sweep - Packets (`threshold_sweep_pack.py`)
+
+After reviewing the full receiver chain, we created a variant that counts valid frames output by [OFDM Decode MAC](https://github.com/AlexandreSaPt/ComunicacoesDigitais26/wiki/%236-OFDM-Decode-MAC) instead of tags emitted by [OFDM Sync Short](https://github.com/AlexandreSaPt/ComunicacoesDigitais26/wiki/%232-OFDM-Sync-Short-block). Just like `threshold_sweep.py`, it evaluates each `.bin` file individually and outputs separate results, allowing multiple captures to be processed in a single batch.
+
+## How to use it
+
+Place the `.bin` files inside `Adalm-Pluto_Recording/"To test"`. You can control the sweep range and step count using:
+
+```python
+TH_MIN = 0.2
 TH_MAX = 0.9
-PONTOS = 80`.
-The interval for threshold is [0.2, 0.9] and it will be divided by 80 points. 
-This script will analyse each .bin individually and present the results separately, so multiple files can be placed at once.
+PONTOS = 80
+```
 
+This sweeps `[0.2, 0.9]` across 80 points. Multiple `.bin` files can be placed in the input folder at once and will be evaluated individually.
+
+# Average of the Results
+
+This helper script was created specifically for this project to post-process data rather than run a standalone experiment. Its purpose is to read `.csv` outputs generated by `threshold_sweep.py` and `threshold_sweep_pack.py`, compute their average, and export both a combined `.csv` file and a `.png` plot.
+
+## How to use it
+
+Update the `PASTA_CSV` variable to point to the folder containing the `.csv` files you want to average. Keep in mind that all matching files in that folder will be averaged together, so keep different locations in separate folders and run the script once per location.
