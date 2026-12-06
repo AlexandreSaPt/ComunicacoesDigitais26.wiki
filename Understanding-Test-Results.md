@@ -4,8 +4,8 @@
 
 These results were obtained after recordings were made at FEUP, in the Network Lab and the Students Parking Lot. After recording with `File_creator.py` using the ADALM-Pluto, another script was used to plot the number of tags across different threshold values. Then, `media_csvs.py` was run to average the results for each location, increasing their reliability. The results were extremely similar, as both locations were nearly empty. These results match expectations, showing a plateau followed by a sharp drop ("cliff") and another plateau afterward. The initial plateau is high because even small correlations trigger tags. As the threshold increases, it becomes clear that many of those tags were false positives, causing the count to drop sharply. After that drop, the number of tags stabilizes, as mostly true correlations remain and noise correlations rarely exceed the threshold.
 
-<img width="540" height="300" alt="grafico_FEUPNetworkLab_3_dez_2026_average" src="https://github.com/user-attachments/assets/d146d50e-7250-4d93-ae5e-7c2c25b9d17d" />
-<img width="540" height="300" alt="grafico_FEUPParkingLot_3_dez_2026_average" src="https://github.com/user-attachments/assets/ced8729d-16cf-41b0-bfdb-654c83c0e1db" />
+<img width="520" height="300" alt="grafico_FEUPNetworkLab_3_dez_2026_average" src="https://github.com/user-attachments/assets/d146d50e-7250-4d93-ae5e-7c2c25b9d17d" />
+<img width="520" height="300" alt="grafico_FEUPParkingLot_3_dez_2026_average" src="https://github.com/user-attachments/assets/ced8729d-16cf-41b0-bfdb-654c83c0e1db" />
 
 ## Library
 
