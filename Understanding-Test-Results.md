@@ -16,4 +16,11 @@ While the Network Lab and Parking Lot results were largely expected, the same ca
 
 # Threshold Sweep - MPDU
 
-After analyzing all the blocks, it was noticed that there was a more precise way to understand the optimal value for threshold. It was uses the number of MPDU sent by the [OFDM Decode MAC](https://github.com/AlexandreSaPt/ComunicacoesDigitais26/wiki/%236-OFDM-Decode-MAC) in function of the threshold value. After running the script threshold_sweep_pack.py, it was average the results of each location with `media_csvs.py` to proper analyse them.
+After analyzing all the blocks, we noticed a more precise way to determine the optimal threshold value: plotting the number of valid MPDUs output by [OFDM Decode MAC](https://github.com/AlexandreSaPt/ComunicacoesDigitais26/wiki/%236-OFDM-Decode-MAC) as a function of the threshold. After running `threshold_sweep_pack.py`, we averaged the results for each location using `media_csvs.py` to analyze them properly.
+
+The issue with setting the threshold too low is now much clearer. When many tags occur in sequence and [OFDM Sync Long](https://github.com/AlexandreSaPt/ComunicacoesDigitais26/wiki/%233-OFDM-Sync-Long-and-Frequency-Correction) resets its state upon receiving each tag, it is important not to underestimate the threshold even under relatively good channel conditions. Looking at the third plot, it is clear why crowded environments create such a difficult channel, as the packet volume is much higher than in the other tests. Higher traffic demand increases interference and effective channel noise, degrading overall channel quality.
+
+<img width="540" height="300" alt="grafico_wifi_FEUPNetworkLab_3_dez_2026_average" src="https://github.com/user-attachments/assets/353957cc-32ed-432c-a33f-c6b8392c78ec" />
+<img width="540" height="300" alt="grafico_wifi_FEUPParkingLot_3_dez_2026_average" src="https://github.com/user-attachments/assets/ce0baa7b-de85-4d50-800b-b8fa19217d3a" />
+<img width="540" height="300" alt="grafico_wifi_FEUPLibrary_3_dez_2026_average" src="https://github.com/user-attachments/assets/6db1c467-e69d-4d8e-86dd-6f4923cd57b2" />
+<img width="540" height="300" alt="grafico_wifi_FEUPLibrary_4_dez_2026_average" src="https://github.com/user-attachments/assets/b5e09e1f-bde7-42cb-8efc-10422d58ecab" />
