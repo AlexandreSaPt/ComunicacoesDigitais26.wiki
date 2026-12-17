@@ -32,7 +32,7 @@ $$
 \mathrm{c}[n] = \frac{|\mathrm{a}[n]|}{\mathrm{p}[n]}.
 $$
 
-Which is the resulf of this divide block below.
+Which is the result of this divide block below.
 
 <p align="center">
   <img width="408" height="auto" alt="image" src="https://github.com/user-attachments/assets/c4b690c5-6a45-4f67-b105-bc4df794cd59" />
